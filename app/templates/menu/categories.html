@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button with context %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Categories</h1><p class="muted">Group menu items for ordering and reports.</p></div></header>
+<form method="post" class="panel inline-form"
+      action="{{ url_for('menu.edit_category', category_id=editing.CategoryID) if editing else url_for('menu.categories') }}">
+  {{ csrf_field() }}
+  <label>{{ 'Rename category' if editing else 'New category' }}
+    <input name="name" maxlength="60" required value="{{ editing.CategoryName if editing else '' }}"></label>
+  <button class="btn btn-primary" type="submit">{{ 'Save' if editing else 'Add' }}</button>
+  {% if editing %}<a class="btn btn-ghost" href="{{ url_for('menu.categories') }}">Cancel</a>{% endif %}
+</form>
+<section class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>ID</th><th>Category</th><th class="num">Items</th><th class="actions"></th></tr></thead>
+  <tbody>
+  {% for c in categories %}
+    <tr><td>{{ c.CategoryID }}</td><td>{{ c.CategoryName }}</td><td class="num">{{ c.ItemCount }}</td>
+      <td class="actions">
+        <a class="btn btn-sm" href="{{ url_for('menu.edit_category', category_id=c.CategoryID) }}">Rename</a>
+        {{ delete_button(url_for('menu.delete_category', category_id=c.CategoryID), 'Delete category ' ~ c.CategoryName ~ '?') }}
+      </td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></section>
+{% endblock %}

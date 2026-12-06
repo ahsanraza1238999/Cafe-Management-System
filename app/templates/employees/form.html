@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set editing = employee and employee.EmployeeID is defined %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} employee{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Edit employee' if editing else 'Add employee' }}</h1></header>
+{% set e = employee or {} %}
+<form method="post" class="panel form">
+  {{ csrf_field() }}
+  <label>Full name<input name="name" maxlength="100" required value="{{ e.Name or e.name or '' }}"></label>
+  <div class="form-row">
+    <label>Role
+      <select name="role" required>
+        {% for r in roles %}<option value="{{ r }}" {{ 'selected' if (e.Role or e.role) == r }}>{{ r }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Monthly salary ({{ currency }})<input name="salary" type="number" min="0" step="0.01" required value="{{ e.Salary or e.salary or '' }}"></label>
+  </div>
+  <div class="form-row">
+    <label>Username<input name="username" maxlength="50" autocomplete="off" required value="{{ e.Username or e.username or '' }}"></label>
+    <label>Password {% if editing %}<span class="hint">leave blank to keep the current one</span>{% endif %}
+      <input name="password" type="password" minlength="6" autocomplete="new-password" {{ '' if editing else 'required' }}></label>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save employee</button>
+    <a class="btn btn-ghost" href="{{ url_for('employees.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

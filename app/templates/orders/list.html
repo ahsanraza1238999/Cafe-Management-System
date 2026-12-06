@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, empty with context %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Orders</h1><p class="muted">{{ orders|length }} order{{ '' if orders|length == 1 else 's' }} shown{% if orders|length == limit %} (latest {{ limit }}; narrow the filters to see others){% endif %}</p></div>
+  {% if current_user.Role in ('Admin', 'Cashier') %}<a class="btn btn-primary" href="{{ url_for('orders.create') }}">New order</a>{% endif %}
+</header>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ filters.term }}" placeholder="Customer name or order #">
+  <select name="status">
+    <option value="">Any payment status</option>
+    {% for s in ('Unpaid', 'Partial', 'Paid') %}<option {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+  </select>
+  <label class="inline-label">From <input type="date" name="from" value="{{ filters.date_from or '' }}"></label>
+  <label class="inline-label">To <input type="date" name="to" value="{{ filters.date_to or '' }}"></label>
+  {% if filters.customer_id %}<input type="hidden" name="customer_id" value="{{ filters.customer_id }}">{% endif %}
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-ghost" href="{{ url_for('orders.index') }}">Clear</a>
+</form>
+{% if filters.customer_id %}<p class="muted">Showing orders for customer #{{ filters.customer_id }}.</p>{% endif %}
+<section class="panel">
+{% if orders %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Handled by</th><th class="num">Total</th><th class="num">Balance</th><th>Payment</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td><a href="{{ url_for('orders.detail', order_id=o.OrderID) }}">#{{ o.OrderID }}</a></td>
+        <td>{{ o.OrderDate|datetime }}</td><td>{{ o.CustomerName }}</td><td>{{ o.EmployeeName }}</td>
+        <td class="num">{{ o.TotalAmount|money }}</td><td class="num">{{ o.Balance|money }}</td><td>{{ status_badge(o.PaymentStatus) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+{% else %}{{ empty("No orders match these filters.") }}{% endif %}
+</section>
+{% endblock %}

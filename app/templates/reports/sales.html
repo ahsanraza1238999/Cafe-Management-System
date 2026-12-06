@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty with context %}
+{% block title %}Sales analysis{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Sales analysis</h1><p class="muted">{{ date_from|date }} – {{ date_to|date }}</p></div></header>
+{% include "reports/_tabs.html" %}
+<form class="filters" method="get">
+  <label class="inline-label">From <input type="date" name="from" value="{{ date_from }}" required></label>
+  <label class="inline-label">To <input type="date" name="to" value="{{ date_to }}" required></label>
+  <button class="btn" type="submit">Apply</button>
+</form>
+<section class="stats">
+  <div class="stat"><span>Orders</span><strong>{{ summary.OrderCount }}</strong></div>
+  <div class="stat"><span>Total sales</span><strong>{{ summary.Sales|money }}</strong></div>
+  <div class="stat"><span>Average order</span><strong>{{ summary.AverageOrder|money }}</strong></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Sales by day</h2></div>
+  {% if by_day %}<div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th class="num">Orders</th><th class="num">Sales</th><th class="bar-col"></th></tr></thead>
+    <tbody>{% for d in by_day %}<tr><td>{{ d.Day|date }}</td><td class="num">{{ d.OrderCount }}</td><td class="num">{{ d.Sales|money }}</td>
+      <td class="bar-col"><div class="bar" style="width: {{ (d.Sales / peak * 100)|round(1) if peak else 0 }}%"></div></td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{{ empty("No orders in this period.") }}{% endif %}
+</section>
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Top selling items</h2></div>
+    {% if top_items %}<div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Revenue</th></tr></thead>
+      <tbody>{% for i in top_items %}<tr><td>{{ i.ItemName }}</td><td class="num">{{ i.QuantitySold }}</td><td class="num">{{ i.Revenue|money }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}{{ empty("No sales in this period.") }}{% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Sales by category</h2></div>
+    {% if by_category %}<div class="table-wrap"><table>
+      <thead><tr><th>Category</th><th class="num">Qty</th><th class="num">Revenue</th></tr></thead>
+      <tbody>{% for c in by_category %}<tr><td>{{ c.CategoryName }}</td><td class="num">{{ c.QuantitySold }}</td><td class="num">{{ c.Revenue|money }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}{{ empty("No sales in this period.") }}{% endif %}
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Sales by employee</h2></div>
+  {% if by_employee %}<div class="table-wrap"><table>
+    <thead><tr><th>Employee</th><th>Role</th><th class="num">Orders</th><th class="num">Sales</th></tr></thead>
+    <tbody>{% for e in by_employee %}<tr><td>{{ e.Name }}</td><td>{{ e.Role }}</td><td class="num">{{ e.OrderCount }}</td><td class="num">{{ e.Sales|money }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{{ empty("No sales in this period.") }}{% endif %}
+</section>
+{% endblock %}

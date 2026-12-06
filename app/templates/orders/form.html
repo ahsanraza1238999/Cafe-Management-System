@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set editing = order and order.OrderID is defined %}
+{% block title %}{{ 'Edit order #' ~ order.OrderID if editing else 'New order' }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Edit order #' ~ order.OrderID if editing else 'New order' }}</h1></header>
+<form method="post" class="panel form wide" id="order-form"
+      data-items='{{ menu_items|tojson }}' data-lines='{{ selected_lines|tojson }}' data-currency="{{ currency }}">
+  {{ csrf_field() }}
+  <label>Customer
+    <select name="customer_id" required>
+      {% for c in customers %}<option value="{{ c.CustomerID }}" {{ 'selected' if order and order.CustomerID == c.CustomerID }}>{{ c.Name }}{{ ' · ' ~ c.Phone if c.Phone }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="lines-head"><span>Item</span><span>Quantity</span><span class="num">Line total</span><span></span></div>
+  <div id="lines"></div>
+  <button type="button" class="btn" id="add-line">Add item</button>
+  <div class="order-total"><span>Order total</span><strong id="order-total">{{ currency }} 0.00</strong></div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Create order' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('orders.detail', order_id=order.OrderID) if editing else url_for('orders.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/order_form.js') }}"></script>{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, empty with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Welcome, {{ current_user.Name.split()[0] }}</h1><p class="muted">Today's activity at a glance.</p></div>
+  {% if current_user.Role in ('Admin', 'Cashier') %}<a class="btn btn-primary" href="{{ url_for('orders.create') }}">New order</a>{% endif %}
+</header>
+
+<section class="stats">
+  <div class="stat"><span>Orders today</span><strong>{{ snapshot.OrdersToday }}</strong></div>
+  <div class="stat"><span>Sales today</span><strong>{{ snapshot.SalesToday|money }}</strong></div>
+  <div class="stat"><span>Collected today</span><strong>{{ snapshot.CollectedToday|money }}</strong></div>
+  <div class="stat"><span>Outstanding balance</span><strong>{{ snapshot.Outstanding|money }}</strong></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent orders</h2><a href="{{ url_for('orders.index') }}">View all</a></div>
+  {% if recent_orders %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Handled by</th><th class="num">Total</th><th>Payment</th></tr></thead>
+    <tbody>
+    {% for o in recent_orders %}
+      <tr>
+        <td><a href="{{ url_for('orders.detail', order_id=o.OrderID) }}">#{{ o.OrderID }}</a></td>
+        <td>{{ o.OrderDate|datetime }}</td><td>{{ o.CustomerName }}</td><td>{{ o.EmployeeName }}</td>
+        <td class="num">{{ o.TotalAmount|money }}</td><td>{{ status_badge(o.PaymentStatus) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}{{ empty("No orders have been recorded yet.") }}{% endif %}
+</section>
+{% endblock %}

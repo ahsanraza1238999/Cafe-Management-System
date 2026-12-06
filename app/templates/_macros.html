@@ -1,0 +1,17 @@
+{% macro status_badge(status) %}
+<span class="badge badge-{{ status|lower }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro empty(message, action_url=None, action_label=None) %}
+<div class="empty">
+  <p>{{ message }}</p>
+  {% if action_url %}<a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro delete_button(url, confirm_message, label="Delete") %}
+<form method="post" action="{{ url }}" class="inline" data-confirm="{{ confirm_message }}">
+  {{ csrf_field() }}
+  <button type="submit" class="btn btn-danger btn-sm">{{ label }}</button>
+</form>
+{% endmacro %}

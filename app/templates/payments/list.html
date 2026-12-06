@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty with context %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Payments</h1>
+  <p class="muted">{{ payments|length }} payment{{ '' if payments|length == 1 else 's' }} · {{ total|money }} collected</p></div></header>
+<form class="filters" method="get">
+  <select name="method">
+    <option value="">Any method</option>
+    {% for m in ('Cash', 'Card', 'Mobile Wallet') %}<option {{ 'selected' if method == m }}>{{ m }}</option>{% endfor %}
+  </select>
+  <label class="inline-label">From <input type="date" name="from" value="{{ date_from or '' }}"></label>
+  <label class="inline-label">To <input type="date" name="to" value="{{ date_to or '' }}"></label>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-ghost" href="{{ url_for('payments.index') }}">Clear</a>
+</form>
+<section class="panel">
+{% if payments %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Date</th><th>Order</th><th>Customer</th><th>Method</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for p in payments %}
+      <tr><td>{{ p.PaymentID }}</td><td>{{ p.PaymentDate|datetime }}</td>
+        <td><a href="{{ url_for('orders.detail', order_id=p.OrderID) }}">#{{ p.OrderID }}</a></td>
+        <td>{{ p.CustomerName }}</td><td>{{ p.PaymentMethod }}</td><td class="num">{{ p.Amount|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+{% else %}{{ empty("No payments match these filters.") }}{% endif %}
+</section>
+{% endblock %}

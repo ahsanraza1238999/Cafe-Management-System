@@ -1,0 +1,4 @@
+<div class="tabs">
+  <a href="{{ url_for('reports.daily') }}" class="{{ 'active' if request.endpoint == 'reports.daily' }}">Daily sales</a>
+  <a href="{{ url_for('reports.sales') }}" class="{{ 'active' if request.endpoint == 'reports.sales' }}">Sales analysis</a>
+</div>

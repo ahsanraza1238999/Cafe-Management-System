@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set editing = customer and customer.CustomerID is defined %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} customer{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Edit customer' if editing else 'Add customer' }}</h1></header>
+<form method="post" class="panel form">
+  {{ csrf_field() }}
+  <label>Name<input name="name" maxlength="100" required value="{{ (customer.Name or customer.name) if customer else '' }}"></label>
+  <label>Phone <span class="hint">optional, must be unique</span>
+    <input name="phone" maxlength="20" placeholder="0300-1234567" value="{{ (customer.Phone or customer.phone or '') if customer else '' }}"></label>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save customer</button>
+    <a class="btn btn-ghost" href="{{ url_for('customers.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

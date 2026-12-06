@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, delete_button with context %}
+{% block title %}Order #{{ order.OrderID }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>Order #{{ order.OrderID }} {{ status_badge(order.PaymentStatus) }}</h1>
+    <p class="muted">{{ order.OrderDate|datetime }} · {{ order.CustomerName }} · handled by {{ order.EmployeeName }}</p></div>
+  <div class="head-actions">
+    {% if order.Paid == 0 and current_user.Role in ('Admin', 'Cashier') %}<a class="btn" href="{{ url_for('orders.edit', order_id=order.OrderID) }}">Edit order</a>{% endif %}
+    {% if order.Paid == 0 and current_user.Role == 'Admin' %}{{ delete_button(url_for('orders.delete', order_id=order.OrderID), 'Delete order #' ~ order.OrderID ~ '?', 'Delete order') }}{% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('orders.index') }}">Back to orders</a>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-head"><h2>Items</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th class="num">Unit price</th><th class="num">Quantity</th><th class="num">Line total</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr><td>{{ l.ItemName }}</td><td class="num">{{ l.UnitPrice|money }}</td><td class="num">{{ l.Quantity }}</td><td class="num">{{ l.LineTotal|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3" class="num">Order total</td><td class="num">{{ order.TotalAmount|money }}</td></tr>
+      <tr><td colspan="3" class="num">Paid</td><td class="num">{{ order.Paid|money }}</td></tr>
+      <tr class="strong"><td colspan="3" class="num">Balance due</td><td class="num">{{ order.Balance|money }}</td></tr>
+    </tfoot>
+  </table></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Payments</h2></div>
+  {% if payments %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Date</th><th>Method</th><th class="num">Amount</th></tr></thead>
+    <tbody>{% for p in payments %}<tr><td>{{ p.PaymentID }}</td><td>{{ p.PaymentDate|datetime }}</td><td>{{ p.PaymentMethod }}</td><td class="num">{{ p.Amount|money }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted pad">No payments recorded for this order yet.</p>{% endif %}
+
+  {% if order.Balance > 0 and current_user.Role in ('Admin', 'Cashier') %}
+  <form method="post" action="{{ url_for('orders.add_payment', order_id=order.OrderID) }}" class="inline-form pad-top">
+    {{ csrf_field() }}
+    <label>Amount ({{ currency }})<input name="amount" type="number" step="0.01" min="0.01" max="{{ order.Balance }}" value="{{ order.Balance }}" required></label>
+    <label>Method
+      <select name="method" required>{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select>
+    </label>
+    <button class="btn btn-primary" type="submit">Record payment</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
